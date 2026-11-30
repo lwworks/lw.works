@@ -10,6 +10,9 @@
         "DATABASE_URL",
         "GOOGLE_CLIENT_ID",
         "GOOGLE_CLIENT_SECRET",
+        "LINEAR_CLIENT_ID",
+        "LINEAR_CLIENT_SECRET",
+        "LINEAR_TASK_TEAM_ID",
         "SEVDESK_API_TOKEN",
         "VERCEL_ENV"
       ],

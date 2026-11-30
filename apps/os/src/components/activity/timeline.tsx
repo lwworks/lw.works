@@ -3,7 +3,7 @@ import { RelativeTime } from "@/components/activity/relative-time"
 import { NoteItem } from "@/components/notes/note-item"
 import type { TimelineEvent, TimelineItem } from "@/lib/contacts/build-contact-timeline"
 import { cn } from "@lw/ui/lib/utils"
-import { Edit, Plus, Refresh } from "@mynaui/icons-react"
+import { CheckCircle, Edit, ListCheck, Plus, Refresh } from "@mynaui/icons-react"
 import type { ReactNode } from "react"
 
 /**
@@ -73,6 +73,34 @@ const describe = (event: TimelineEvent, subject: TimelineSubject): { icon: React
         ),
         text: `${subject} zuletzt bearbeitet`,
       }
+    case "task_created":
+    case "task_completed": {
+      const issue = event.task ? (
+        <a href={event.task.url} target="_blank" rel="noopener noreferrer" className={cn("font-medium text-black hover:underline dark:text-white")}>
+          <span className={cn("font-mono")}>{event.task.identifier}</span> {event.task.title}
+        </a>
+      ) : null
+      const verb = event.type === "task_created" ? "hat die Aufgabe" : "hat"
+      const suffix = event.type === "task_created" ? "angelegt" : "erledigt"
+      return {
+        icon: event.actor ? (
+          <ActorAvatar name={event.actor.name} image={event.actor.image} className={cn("ring-2 ring-background")} />
+        ) : (
+          <IconDot>
+            {event.type === "task_created" ? <ListCheck strokeWidth={1.5} className={cn("size-3")} /> : <CheckCircle strokeWidth={1.5} className={cn("size-3")} />}
+          </IconDot>
+        ),
+        text: event.actor ? (
+          <>
+            <span className={cn("font-medium text-black dark:text-white")}>{event.actor.name}</span> {verb} {issue} {suffix}
+          </>
+        ) : (
+          <>
+            Aufgabe {issue} {event.type === "task_created" ? "angelegt" : "in Linear erledigt"}
+          </>
+        ),
+      }
+    }
     case "google_update":
       return {
         icon: (

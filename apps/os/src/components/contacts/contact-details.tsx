@@ -4,6 +4,9 @@ import { ContactTagsPicker } from "@/components/contacts/contact-tags-picker"
 import { EditContactDialog } from "@/components/contacts/contact-form"
 import { PrivacySwitch } from "@/components/contacts/privacy-switch"
 import { NotesSection } from "@/components/notes/notes-section"
+import { NewTaskDialog, type TaskAssigneeOption } from "@/components/tasks/new-task-dialog"
+import { TaskList } from "@/components/tasks/task-list"
+import type { TaskListItem } from "@/lib/db/tasks/list-contact-tasks"
 import { formatBirthday } from "@/lib/contacts/format-birthday"
 import { formatContactName } from "@/lib/contacts/format-contact-name"
 import { formatDisplayId } from "@/lib/contacts/format-display-id"
@@ -29,11 +32,19 @@ export const ContactDetails = ({
   companies,
   tags,
   timeline,
+  tasks,
+  members,
+  currentUserId,
+  today,
 }: {
   contact: ContactDetail
   companies: CompanyListItem[]
   tags: TagListItem[]
   timeline: TimelineItem[]
+  tasks: TaskListItem[]
+  members: TaskAssigneeOption[]
+  currentUserId: string
+  today: string
 }) => {
   const name = formatContactName(contact.firstName, contact.lastName)
   return (
@@ -117,6 +128,12 @@ export const ContactDetails = ({
               </SidebarRow>
             )}
           </SidebarGroup>
+          <SidebarGroup
+            title="Aufgaben"
+            action={<NewTaskDialog displayId={contact.displayId} contactName={name} members={members} currentUserId={currentUserId} today={today} />}
+          >
+            <TaskList tasks={tasks} today={today} />
+          </SidebarGroup>
           <SidebarGroup title="Tags">
             <ContactTagsPicker displayId={contact.displayId} tags={tags} selectedIds={contact.tags.map((tag) => tag.id)} />
           </SidebarGroup>
@@ -130,9 +147,12 @@ export const ContactDetails = ({
   )
 }
 
-const SidebarGroup = ({ title, children }: { title: string; children: ReactNode }) => (
+const SidebarGroup = ({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) => (
   <div className="flex flex-col gap-3">
-    <h2 className="text-sm">{title}</h2>
+    <div className="flex min-h-7 items-center justify-between gap-2">
+      <h2 className="text-sm">{title}</h2>
+      {action}
+    </div>
     <div className="flex flex-col gap-2.5 text-sm">{children}</div>
   </div>
 )
