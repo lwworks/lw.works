@@ -13,6 +13,9 @@ import { de } from "react-day-picker/locale"
 
 const formatLong = new Intl.DateTimeFormat("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" }).format
 
+/** Years the dropdown offers after this one. Without `endMonth`, react-day-picker stops at the end of the current year. */
+const YEARS_AHEAD = 10
+
 /**
  * shadcn date picker for a single day. Submits `YYYY-MM-DD` (or empty) as a hidden `name` input.
  * Works uncontrolled (`defaultValue`) or controlled (`value` + `onValueChange`).
@@ -74,6 +77,7 @@ export const DatePicker = ({
             mode="single"
             locale={de}
             captionLayout="dropdown"
+            endMonth={new Date(new Date().getFullYear() + YEARS_AHEAD, 11)}
             selected={date}
             defaultMonth={date}
             disabled={disabled}
