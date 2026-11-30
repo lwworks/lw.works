@@ -108,3 +108,22 @@
 - [x] Doku (`docs/linear-agent.md`, README, AGENTS.md) anpassen
 - [ ] Vercel-Projekt `lw-automation` anlegen, Domain `automation.lw.works`, Env-Variablen umziehen
 - [ ] Erstes Preview-Deployment: Zero-Config-Erkennung im Monorepo prüfen
+
+# Aufgaben (siehe `docs/plan-aufgaben.md`)
+
+- [x] Offene Fragen klären: Team CRM, nur OS-Mitglieder, Abhaken im OS
+- [x] Private Linear-OAuth-App „lw.works OS“ anlegen (`client_credentials`, Scopes `read,write`), installieren
+- [x] `LINEAR_CLIENT_ID`, `LINEAR_CLIENT_SECRET`, `LINEAR_TASK_TEAM_ID` in `.env.local`, `.env.example`, `turbo.json`
+- [ ] `LINEAR_*` in Vercel (Production + Preview)
+- [ ] Migration `0012_tasks` auf der Datenbank ausführen (`pnpm --filter @lw/os db:migrate`)
+- [x] `lib/linear`: Token, GraphQL-Fetch, Benutzer per E-Mail, Issue anlegen, Attachment anlegen
+- [x] `parseTaskInput`, `isTaskDone`/`isTaskOverdue`, `formatDueDate`, `getDueDatePresets` (+ Tests); Beschreibung als Markdown-Textfeld statt Notiz-Editor
+- [x] Schema `task` + Migration `0012_tasks`; DB-Funktionen insert/list/update
+- [x] `addContactTaskAction`
+- [x] Abhaken/Wieder öffnen: Status-IDs nach Typ, `toggleContactTaskAction`, optimistisches UI
+- [x] Kontaktseite: Abschnitt „Aufgaben“ + Dialog „Neue Aufgabe“; Timeline-Eintrag
+- [x] Phase 1: Stand offener Aufgaben beim Laden der Kontaktseite aus Linear nachladen
+- [x] Typecheck, Lint, Tests
+- [ ] Im Browser durchklicken (Aufgabe für Bernd Hillers im Januar)
+- [ ] Phase 2: Linear-Webhook `/api/webhooks/linear` (Status, Fälligkeit, Zuständige, gelöschte Issues)
+- [ ] Später: Aufgaben an Unternehmen und Projekten, Dashboard-Kachel „Meine fälligen Aufgaben“

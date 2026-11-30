@@ -35,4 +35,26 @@ describe('buildContactTimeline', () => {
     )
     expect(items.map((item) => item.id)).toEqual(['created'])
   })
+
+  it('adds created and completed events of tasks', () => {
+    const task = {
+      id: 't1',
+      linearIssueId: 'i1',
+      identifier: 'CRM-1',
+      url: 'https://linear.app/x/issue/CRM-1',
+      title: 'Anrufen',
+      dueDate: null,
+      stateType: 'completed' as const,
+      completedAt: new Date('2026-03-01T10:00:00Z'),
+      assignee: null,
+      creator,
+      completedBy: null,
+      createdAt: new Date('2026-02-01T10:00:00Z'),
+      syncedAt: new Date('2026-03-01T10:00:00Z'),
+    }
+    const items = buildContactTimeline({ createdAt: new Date('2026-01-01T10:00:00Z'), creator, syncedFieldsEditedAt: null, lastInboundAt: null }, [], [task])
+    expect(items.map((item) => item.id)).toEqual(['task-completed-t1', 'task-created-t1', 'created'])
+    expect(items[0]).toMatchObject({ type: 'task_completed', actor: null, task: { identifier: 'CRM-1' } })
+    expect(items[1]).toMatchObject({ type: 'task_created', actor: creator })
+  })
 })

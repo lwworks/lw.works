@@ -8,6 +8,8 @@ import { saveContact } from '@/lib/contacts/save-contact'
 import { setContactPrivacy } from '@/lib/contacts/set-contact-privacy'
 import { setContactTags } from '@/lib/contacts/set-contact-tags'
 import { addContactNote } from '@/lib/notes/add-contact-note'
+import { addContactTask } from '@/lib/tasks/add-contact-task'
+import { toggleContactTask } from '@/lib/tasks/toggle-contact-task'
 import { createTag } from '@/lib/tags/create-tag'
 import { removeTag } from '@/lib/tags/remove-tag'
 import { refresh } from 'next/cache'
@@ -92,4 +94,19 @@ export async function addContactNoteAction(displayId: number, doc: unknown) {
 
 export async function readBusinessCardAction(formData: FormData) {
   return readBusinessCard(formData)
+}
+
+/** Creates the task as a Linear issue; returns its identifier and URL for the toast. */
+export async function addContactTaskAction(displayId: number, formData: FormData) {
+  const result = await addContactTask(displayId, formData)
+  if (!result.ok) return result
+  refresh()
+  return result
+}
+
+export async function toggleContactTaskAction(id: string, done: boolean) {
+  const result = await toggleContactTask(id, done)
+  if (!result.ok) return result
+  refresh()
+  return { ok: true as const }
 }
