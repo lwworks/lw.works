@@ -22,6 +22,7 @@ export type ContactFormValues = {
   displayId?: number
   firstName: string
   lastName: string
+  jobTitle: string | null
   emails: ContactLabeledValue[]
   phones: ContactLabeledValue[]
   whatsApp: string | null
@@ -143,6 +144,7 @@ export const ContactForm = ({
         <Field label="Vorname" name="firstName" defaultValue={contact?.firstName} />
         <Field label="Nachname" name="lastName" defaultValue={contact?.lastName} />
       </div>
+      <Field label="Rolle" name="jobTitle" defaultValue={contact?.jobTitle} />
       <LabeledValuesField name="email" label="E-Mail" addLabel="E-Mail hinzufügen" types={EMAIL_TYPES} defaultType="work" values={contact?.emails} inputType="email" />
       <LabeledValuesField name="phone" label="Telefon" addLabel="Telefonnummer hinzufügen" types={PHONE_TYPES} defaultType="mobile" values={contact?.phones} inputType="tel" />
       <div className="grid gap-3 sm:grid-cols-2">

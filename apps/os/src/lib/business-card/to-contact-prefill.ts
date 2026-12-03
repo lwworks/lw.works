@@ -8,6 +8,7 @@ export type CompanyPrefill =
 export type ContactPrefill = {
   firstName: string
   lastName: string
+  jobTitle: string | null
   emails: ContactLabeledValue[]
   phones: ContactLabeledValue[]
   linkedIn: string | null
@@ -46,6 +47,7 @@ export const toContactPrefill = (card: BusinessCard, companies: { id: string; na
   return {
     firstName: card.firstName ?? '',
     lastName: card.lastName ?? '',
+    jobTitle: card.jobTitle,
     emails: card.email ? [{ value: card.email, type: 'work' }] : [],
     phones: [
       ...(card.mobile ? [{ value: card.mobile, type: 'mobile' }] : []),

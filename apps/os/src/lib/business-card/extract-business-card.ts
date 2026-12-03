@@ -11,6 +11,7 @@ const nullableText = z.string().nullable()
 const BusinessCardSchema = z.object({
   firstName: nullableText.describe('Vorname der Person'),
   lastName: nullableText.describe('Nachname der Person, ohne akademische Titel'),
+  jobTitle: nullableText.describe('Rolle bzw. Jobtitel der Person, z. B. Geschäftsführerin'),
   email: nullableText,
   phone: nullableText.describe('Festnetz- oder Bürotelefon, international formatiert, z. B. +49 421 123456'),
   mobile: nullableText.describe('Mobilnummer, international formatiert, z. B. +49 171 1234567'),

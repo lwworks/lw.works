@@ -23,7 +23,7 @@ import { WhatsAppIcon } from "@lw/ui/atoms/custom-icons/whatsapp"
 import { XIcon } from "@lw/ui/atoms/custom-icons/x"
 import { Heading } from "@lw/ui/atoms/heading"
 import { Avatar, AvatarFallback, AvatarImage } from "@lw/ui/components/avatar"
-import { ArrowLeft, At, Building, Gift, Lock, Telephone, UserSquare, Users } from "@mynaui/icons-react"
+import { ArrowLeft, At, Briefcase, Building, Gift, Lock, Telephone, UserSquare, Users } from "@mynaui/icons-react"
 import Link from "next/link"
 import type { ReactNode } from "react"
 
@@ -65,6 +65,7 @@ export const ContactDetails = ({
           </Avatar>
           <div>
             <Heading as="h1" size="h2">{name}</Heading>
+            {contact.jobTitle ? <p className="mt-1 text-sm">{contact.jobTitle}</p> : null}
           </div>
         </div>
       </div>
@@ -79,6 +80,7 @@ export const ContactDetails = ({
                 displayId: contact.displayId,
                 firstName: contact.firstName,
                 lastName: contact.lastName,
+                jobTitle: contact.jobTitle,
                 emails: contact.emails,
                 phones: contact.phones,
                 whatsApp: contact.whatsApp,
@@ -98,6 +100,7 @@ export const ContactDetails = ({
             <tbody>
               <Detail icon={<UserSquare strokeWidth={1.5} className="mb-0.5 inline size-4" />} label="Vorname" value={contact.firstName} />
               <Detail icon={<UserSquare strokeWidth={1.5} className="mb-0.5 inline size-4" />} label="Nachname" value={contact.lastName} />
+              <Detail icon={<Briefcase strokeWidth={1.5} className="mb-0.5 inline size-4" />} label="Rolle" value={contact.jobTitle} />
               <Detail icon={<Gift className="mb-0.5 inline size-4" />} label="Geburtstag" value={formatBirthday(contact.birthday)} />
               <LabeledValuesDetail icon={<At strokeWidth={1.5} className="mb-0.5 inline size-4" />} label="E-Mail" values={contact.emails} href={(value) => `mailto:${value}`} />
               <LabeledValuesDetail icon={<Telephone strokeWidth={1.5} className="mb-0.5 inline size-4" />} label="Telefon" values={contact.phones} href={googleVoiceHref} external />

@@ -13,6 +13,7 @@ const emptyCompanyFields = { name: "", website: "", street: "", postalCode: "", 
 const toFormValues = (prefill: ContactPrefill): ContactFormValues => ({
   firstName: prefill.firstName,
   lastName: prefill.lastName,
+  jobTitle: prefill.jobTitle,
   emails: prefill.emails,
   phones: prefill.phones,
   whatsApp: null,
