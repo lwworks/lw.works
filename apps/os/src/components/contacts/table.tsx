@@ -55,13 +55,14 @@ export const ContactsTable = ({
         <SelectableTableHeader selection={selection} label="Alle Kontakte auswählen">
           <TableHead className={cn(firstTextCell)}>ID</TableHead>
           <TableHead>Name</TableHead>
+          <TableHead>Rolle</TableHead>
           <TableHead>Unternehmen</TableHead>
           <TableHead>Tags</TableHead>
           <TableHead className={cn("text-right", lastTextCell)}>Aktionen</TableHead>
           <TableHead className={cn(trailGutterCell)} />
         </SelectableTableHeader>
         <TableBody>
-          {contacts.length === 0 ? <EmptyTableRow columns={7}>Noch keine Kontakte.</EmptyTableRow> : null}
+          {contacts.length === 0 ? <EmptyTableRow columns={8}>Noch keine Kontakte.</EmptyTableRow> : null}
           {contacts.map((contact) => {
             const name = formatContactName(contact.firstName, contact.lastName)
             const whatsApp = contact.whatsApp ? whatsAppHref(contact.whatsApp) : null
@@ -78,6 +79,7 @@ export const ContactsTable = ({
                     <span className="group-hover:underline">{name}</span>
                   </Link>
                 </TableCell>
+                <TableCell className={cn("max-w-48 truncate")}>{contact.jobTitle}</TableCell>
                 <TableCell className={cn("max-w-48")}>{contact.company ? <CompanyPill company={contact.company} /> : null}</TableCell>
                 <TableCell>
                   <ContactTagsPicker displayId={contact.displayId} tags={tags} selectedIds={contact.tags.map((tag) => tag.id)} variant="compact" />

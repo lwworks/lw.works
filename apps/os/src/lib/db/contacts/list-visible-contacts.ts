@@ -10,6 +10,7 @@ export type ContactListItem = {
   displayId: number
   firstName: string
   lastName: string
+  jobTitle: string | null
   /** Primary email address (the first one), if any. */
   email: string | null
   /** Primary phone number (the first one), if any. */
@@ -29,6 +30,7 @@ export const listVisibleContacts = async (): Promise<ContactListItem[]> => {
       displayId: contact.displayId,
       firstName: contact.firstName,
       lastName: contact.lastName,
+      jobTitle: contact.jobTitle,
       emails: contact.emails,
       phones: contact.phones,
       whatsApp: contact.whatsApp,
@@ -47,6 +49,7 @@ export const listVisibleContacts = async (): Promise<ContactListItem[]> => {
     displayId: row.displayId,
     firstName: row.firstName,
     lastName: row.lastName,
+    jobTitle: row.jobTitle,
     email: row.emails[0]?.value ?? null,
     phone: row.phones[0]?.value ?? null,
     whatsApp: row.whatsApp,

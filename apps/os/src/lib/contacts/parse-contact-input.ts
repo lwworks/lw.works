@@ -3,6 +3,7 @@ import { readOptionalText } from '@/lib/contacts/read-optional-text'
 import type { SyncedContactFields } from '@/lib/google-contacts-sync/synced-contact-fields'
 
 export type ContactInput = SyncedContactFields & {
+  jobTitle: string | null
   linkedIn: string | null
   instagram: string | null
   x: string | null
@@ -34,7 +35,7 @@ const parseBirthday = (formData: FormData): { ok: true; value: SyncedContactFiel
   return { ok: true, value: { month, day, ...(year ? { year } : {}) } }
 }
 
-/** At least one of first or last name. No role. Emails and phones repeat as `emailValue`/`emailType` and `phoneValue`/`phoneType`. */
+/** At least one of first or last name; role (`jobTitle`) is optional. Emails and phones repeat as `emailValue`/`emailType` and `phoneValue`/`phoneType`. */
 export const parseContactInput = (formData: FormData): { ok: true; value: ContactInput } | { ok: false; message: string } => {
   const firstName = readOptionalText(formData.get('firstName'), 100) ?? ''
   const lastName = readOptionalText(formData.get('lastName'), 100) ?? ''
@@ -57,6 +58,7 @@ export const parseContactInput = (formData: FormData): { ok: true; value: Contac
     value: {
       firstName,
       lastName,
+      jobTitle: readOptionalText(formData.get('jobTitle'), 100),
       emails,
       phones,
       whatsApp: readOptionalText(formData.get('whatsApp'), 40),

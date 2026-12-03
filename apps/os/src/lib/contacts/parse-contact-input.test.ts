@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { parseContactInput } from '@/lib/contacts/parse-contact-input'
 
 describe('parseContactInput', () => {
-  it('requires a first or last name and ignores a role', () => {
+  it('requires a first or last name and keeps an optional role', () => {
     const missing = new FormData()
     expect(parseContactInput(missing)).toEqual({ ok: false, message: 'Vorname oder Nachname ist erforderlich.' })
 
     const form = new FormData()
     form.set('lastName', 'Nienaber')
-    form.set('role', 'Berater')
+    form.set('jobTitle', '  Berater ')
     form.append('tagIds', 'tag-1')
     form.append('tagIds', 'tag-1')
     const parsed = parseContactInput(form)
@@ -18,7 +18,7 @@ describe('parseContactInput', () => {
     expect(parsed.value.firstName).toBe('')
     expect(parsed.value.tagIds).toEqual(['tag-1'])
     expect(parsed.value.isPrivate).toBe(false)
-    expect(parsed.value).not.toHaveProperty('role')
+    expect(parsed.value.jobTitle).toBe('Berater')
   })
 
   it('stores an avatar as entered', () => {
@@ -29,6 +29,7 @@ describe('parseContactInput', () => {
     expect(parsed.ok).toBe(true)
     if (!parsed.ok) return
     expect(parsed.value.avatarUrl).toBe('autor@-brunkhorst.de')
+    expect(parsed.value.jobTitle).toBeNull()
   })
 
   it('rejects an impossible birthday', () => {

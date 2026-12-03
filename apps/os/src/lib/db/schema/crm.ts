@@ -94,6 +94,8 @@ export const contact = pgTable(
       .notNull(),
     firstName: text('first_name').notNull(),
     lastName: text('last_name').notNull(),
+    /** Role or job title, e.g. „Geschäftsführerin“. Not synced to Google. */
+    jobTitle: text('job_title'),
     emails: jsonb('emails').$type<ContactLabeledValue[]>().default([]).notNull(),
     phones: jsonb('phones').$type<ContactLabeledValue[]>().default([]).notNull(),
     whatsApp: text('whats_app'),
