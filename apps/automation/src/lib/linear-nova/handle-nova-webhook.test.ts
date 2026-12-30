@@ -57,6 +57,32 @@ describe('Nova relay', () => {
     }
   })
 
+  it('stops reading an oversized stream even without a content length', async () => {
+    const cancel = vi.fn()
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new Uint8Array(1024 * 1024))
+        controller.enqueue(new Uint8Array(1))
+      },
+      cancel,
+    })
+    const request = new Request('http://localhost/linear/nova', {
+      method: 'POST', headers: { 'linear-signature': '0'.repeat(64) }, body, duplex: 'half',
+    } as RequestInit)
+    expect((await app.request(request)).status).toBe(413)
+    expect(cancel).toHaveBeenCalledOnce()
+    expect(forward).not.toHaveBeenCalled()
+  })
+
+  it('releases upstream bodies without changing delivery status', async () => {
+    for (const status of [200, 202, 429]) {
+      const cancel = vi.fn()
+      forward.mockResolvedValueOnce(new Response(new ReadableStream({ cancel }), { status }))
+      expect((await send()).status).toBe(status === 429 ? 502 : 200)
+      expect(cancel).toHaveBeenCalledOnce()
+    }
+  })
+
   it('rejects tampering, stale requests and signatures from Atlas', async () => {
     vi.stubEnv('LINEAR_WEBHOOK_SECRET', 'atlas')
     expect((await send({}, ' ')).status).toBe(401)
