@@ -28,9 +28,9 @@ Der Relay läuft in der Automation-App (`apps/automation`, Hono) unter `https://
 - Liefert `client_credentials` nach der Installation die App-Identität mit den nötigen Activity-Rechten und bleibt @Atlas erwähnbar und delegierbar? Falls der Authorization-Code-Token für Activities erforderlich ist, brauchen Relay und Atlas eine gemeinsame Speicherung mit Refresh.
 - Enthalten reale Events `agentSession.creator.email` und `agentActivity.user.email`? Bei fehlender E-Mail lehnt die Allowlist den Auftrag ab.
 
-## Nova · Factory issue refinement
+## Nova · Factory intake and review
 
-`POST https://automation.lw.works/linear/nova` handles Linear **Issues** and **Comments** for the configured human and Nova. The route has separate credentials from Atlas. It verifies the raw HMAC signature and one-minute timestamp window before forwarding. Forward issue creation, delegation changes and status changes only when the issue has a project, the selected human is assigned and Nova is delegated. Forward direct replies by that human for T3 to match to a live question. Standalone comments stay out of this route. The old NOVA_LINEAR_ISSUE_ID setting is ignored. T3 checks the current project, delegation, status and question ID again before taking action.
+`POST https://automation.lw.works/linear/nova` handles Linear **Issues** and **Comments** for the configured human and Nova. The route has separate credentials from Atlas. It verifies the raw HMAC signature and one-minute timestamp window before forwarding. Forward issue creation, delegation changes and status changes only when the issue has a project, the selected human is assigned and Nova is delegated. Forward new comments and replies from that human. T3 can wake an existing review assignment for either. Only a direct reply to the current refinement question can resume refinement. Comments cannot start development. The old NOVA_LINEAR_ISSUE_ID setting is ignored. T3 checks the current project, delegation, status and question ID again before taking action.
 
 | Production setting | Source |
 |---|---|

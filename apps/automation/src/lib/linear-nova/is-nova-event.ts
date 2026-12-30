@@ -21,7 +21,9 @@ export function isNovaEvent(payload: unknown, identities: Identities) {
 
   if (type === 'Comment') {
     return action === 'create' && z.uuid().safeParse(data.issueId).success
-      && data.userId === actor.id && z.uuid().safeParse(data.parentId).success
+      && data.userId === actor.id && (data.parentId == null || z.uuid().safeParse(data.parentId).success)
+      && typeof data.body === 'string' && data.body.trim().length > 0
+      && !/^\s*🤖\s*(Agent|Atlas|Factory|Nova)\s*:/iu.test(data.body)
   }
   return data.delegateId === identities.NOVA_LINEAR_APP_USER_ID
     && data.assigneeId === identities.NOVA_LINEAR_USER_ID && z.uuid().safeParse(data.projectId).success
