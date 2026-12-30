@@ -27,3 +27,19 @@ Der Relay läuft in der Automation-App (`apps/automation`, Hono) unter `https://
 - Akzeptiert die Routine `Authorization: Bearer <sender key>` und liefert sie bei erfolgreichem Start HTTP 2xx?
 - Liefert `client_credentials` nach der Installation die App-Identität mit den nötigen Activity-Rechten und bleibt @Atlas erwähnbar und delegierbar? Falls der Authorization-Code-Token für Activities erforderlich ist, brauchen Relay und Atlas eine gemeinsame Speicherung mit Refresh.
 - Enthalten reale Events `agentSession.creator.email` und `agentActivity.user.email`? Bei fehlender E-Mail lehnt die Allowlist den Auftrag ab.
+
+## Nova · Factory issue refinement
+
+`POST https://automation.lw.works/linear/nova` handles Linear **Issues** and **Comments** for one pilot issue. The route has separate credentials from Atlas. It verifies the raw HMAC signature and one-minute timestamp window before forwarding. Only issue creation, status changes or delegation to Nova and the selected user's direct replies are candidates. T3 checks the current project, delegation, status and question ID again before taking action.
+
+| Production setting | Source |
+|---|---|
+| `NOVA_LINEAR_WEBHOOK_SECRET` | Nova signing secret from the Factory 1Password Environment |
+| `NOVA_T3_WEBHOOK_URL` | Managed T3 Connect bearer URL for `factory-linear`, hook `intake` |
+| `NOVA_LINEAR_ISSUE_ID` | Factory pilot issue UUID |
+| `NOVA_LINEAR_USER_ID` | Authorized human's Linear UUID |
+| `NOVA_LINEAR_APP_USER_ID` | Nova's Linear viewer UUID |
+
+Provision these as sensitive Vercel variables and redeploy after changes. Keep the public relay URL in Linear. Keep the T3 bearer URL out of source, logs and chat. The route forwards only the body, signature and JSON content type. It maps T3 acceptance to HTTP 200 within Linear's five-second deadline. A 200 also covers correctly signed events outside the pilot. Delivery failures return 502 or 503. Check T3 workflow runs for processing outcomes.
+
+An unsigned POST should return 401 in production. Missing configuration returns 503. The route needs neither a Linear OAuth client secret nor 1Password access. To pause delivery, disable Nova's webhook in Linear. The Atlas route stays independent.
