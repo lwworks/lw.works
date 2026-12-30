@@ -30,16 +30,15 @@ Der Relay läuft in der Automation-App (`apps/automation`, Hono) unter `https://
 
 ## Nova · Factory issue refinement
 
-`POST https://automation.lw.works/linear/nova` handles Linear **Issues** and **Comments** for one pilot issue. The route has separate credentials from Atlas. It verifies the raw HMAC signature and one-minute timestamp window before forwarding. Only issue creation, status changes or delegation to Nova and the selected user's direct replies are candidates. T3 checks the current project, delegation, status and question ID again before taking action.
+`POST https://automation.lw.works/linear/nova` handles Linear **Issues** and **Comments** for the configured human and Nova. The route has separate credentials from Atlas. It verifies the raw HMAC signature and one-minute timestamp window before forwarding. Forward issue creation, delegation changes and status changes only when the issue has a project, the selected human is assigned and Nova is delegated. Forward direct replies by that human for T3 to match to a live question. Standalone comments stay out of this route. The old NOVA_LINEAR_ISSUE_ID setting is ignored. T3 checks the current project, delegation, status and question ID again before taking action.
 
 | Production setting | Source |
 |---|---|
 | `NOVA_LINEAR_WEBHOOK_SECRET` | Nova signing secret from the Factory 1Password Environment |
 | `NOVA_T3_WEBHOOK_URL` | Managed T3 Connect bearer URL for `factory-linear`, hook `intake` |
-| `NOVA_LINEAR_ISSUE_ID` | Factory pilot issue UUID |
 | `NOVA_LINEAR_USER_ID` | Authorized human's Linear UUID |
 | `NOVA_LINEAR_APP_USER_ID` | Nova's Linear viewer UUID |
 
-Provision these as sensitive Vercel variables and redeploy after changes. Keep the public relay URL in Linear. Keep the T3 bearer URL out of source, logs and chat. The route forwards only the body, signature and JSON content type. It maps T3 acceptance to HTTP 200 within Linear's five-second deadline. A 200 also covers correctly signed events outside the pilot. Delivery failures return 502 or 503. Check T3 workflow runs for processing outcomes.
+Provision these as sensitive Vercel variables and redeploy after changes. Keep the public relay URL in Linear. Keep the T3 bearer URL out of source, logs and chat. The route forwards only the body, signature and JSON content type. It maps T3 acceptance to HTTP 200 within Linear's five-second deadline. A 200 also covers correctly signed events outside the relay filters. Delivery failures return 502 or 503. Check T3 workflow runs for processing outcomes.
 
 An unsigned POST should return 401 in production. Missing configuration returns 503. The route needs neither a Linear OAuth client secret nor 1Password access. To pause delivery, disable Nova's webhook in Linear. The Atlas route stays independent.
