@@ -64,6 +64,13 @@ describe('Nova relay', () => {
     expect(forward).toHaveBeenCalledTimes(2)
   })
 
+  it('forwards standalone feedback with a missing or null parent as well as replies', async () => {
+    for (const parentId of [undefined, null, randomUUID()]) {
+      await send({ data: { ...comment, parentId } })
+    }
+    expect(forward).toHaveBeenCalledTimes(3)
+  })
+
   it('stops reading an oversized stream even without a content length', async () => {
     const cancel = vi.fn()
     const body = new ReadableStream<Uint8Array>({
@@ -100,11 +107,12 @@ describe('Nova relay', () => {
     expect(forward).not.toHaveBeenCalled()
   })
 
-  it('keeps unrelated team events, app echoes, edits and standalone comments out of T3', async () => {
+  it('keeps unrelated team events, app echoes, edits and invalid comments out of T3', async () => {
     for (const changes of [
       { type: 'AgentSessionEvent' }, { actor: { ...actor, id: delegateId } },
       { actor: { ...actor, type: 'integration' } }, { action: 'update' },
-      { data: { ...comment, parentId: null } }, { data: { ...comment, issueId: null } },
+      { data: { ...comment, parentId: 'invalid' } }, { data: { ...comment, body: '  ' } },
+      { data: { ...comment, body: '🤖 Factory: echo' } }, { data: { ...comment, issueId: null } },
       { data: { ...comment, userId: randomUUID() } }, { data: { ...comment, botActor: 'agent' } },
       { type: 'Issue', data: { ...issue, delegateId: null } },
       { type: 'Issue', data: { ...issue, assigneeId: randomUUID() } },
