@@ -1,0 +1,100 @@
+import { createHmac, randomUUID } from 'node:crypto'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import app from '../../index.js'
+
+const secret = randomUUID()
+const target = 'https://relay.t3.codes/v1/hooks/0000000000000000/wf-factory-linear.intake/test'
+const issueId = randomUUID()
+const userId = randomUUID()
+const delegateId = randomUUID()
+const actor = { type: 'user', id: userId }
+const comment = { id: randomUUID(), userId, issueId, parentId: randomUUID(), body: 'Zurück' }
+const issue = { id: issueId, delegateId, stateId: randomUUID() }
+const forward = vi.fn<typeof fetch>()
+
+function send(changes = {}, extra = '', key: string = secret) {
+  const body = JSON.stringify({
+    type: 'Comment', action: 'create', actor, data: comment, webhookTimestamp: Date.now(), ...changes,
+  }, null, 2)
+  const signature = createHmac('sha256', key).update(body).digest('hex')
+  return app.request('/linear/nova', {
+    method: 'POST',
+    headers: { 'linear-signature': signature, 'x-untrusted': 'drop' },
+    body: body + extra,
+  })
+}
+
+describe('Nova relay', () => {
+  beforeEach(() => {
+    vi.stubEnv('NOVA_LINEAR_WEBHOOK_SECRET', secret)
+    vi.stubEnv('NOVA_T3_WEBHOOK_URL', target)
+    vi.stubEnv('NOVA_LINEAR_ISSUE_ID', issueId)
+    vi.stubEnv('NOVA_LINEAR_USER_ID', userId)
+    vi.stubEnv('NOVA_LINEAR_APP_USER_ID', delegateId)
+    vi.stubGlobal('fetch', forward.mockReset().mockResolvedValue(new Response(null, { status: 202 })))
+  })
+
+  afterEach(() => {
+    vi.unstubAllEnvs()
+    vi.unstubAllGlobals()
+  })
+
+  it('passes through signed bytes and acknowledges accepted deliveries', async () => {
+    for (const changes of [
+      {}, { type: 'Issue', data: issue },
+      { type: 'Issue', action: 'update', data: issue, updatedFrom: { stateId: 'old' } },
+      { type: 'Issue', action: 'update', data: issue, updatedFrom: { delegateId: null } },
+    ]) {
+      expect((await send(changes)).status).toBe(200)
+    }
+    expect(forward).toHaveBeenCalledTimes(4)
+    for (const [url, init] of forward.mock.calls) {
+      expect(url).toBe(target)
+      expect(init?.redirect).toBe('error')
+      const signature = createHmac('sha256', secret).update(init?.body as Uint8Array).digest('hex')
+      expect(init?.headers).toEqual({ 'content-type': 'application/json', 'linear-signature': signature })
+    }
+  })
+
+  it('rejects tampering, stale requests and signatures from Atlas', async () => {
+    vi.stubEnv('LINEAR_WEBHOOK_SECRET', 'atlas')
+    expect((await send({}, ' ')).status).toBe(401)
+    expect((await send({}, '', 'atlas')).status).toBe(401)
+    expect((await send({ webhookTimestamp: Date.now() - 65000 })).status).toBe(401)
+    expect((await send({ webhookTimestamp: Date.now() + 65000 })).status).toBe(401)
+    expect((await app.request('/linear/nova', { method: 'POST' })).status).toBe(401)
+    expect(forward).not.toHaveBeenCalled()
+  })
+
+  it('keeps unrelated team events, app echoes, edits and standalone comments out of T3', async () => {
+    for (const changes of [
+      { type: 'AgentSessionEvent' }, { actor: { ...actor, id: delegateId } },
+      { actor: { ...actor, type: 'integration' } }, { action: 'update' },
+      { data: { ...comment, parentId: null } }, { data: { ...comment, issueId: randomUUID() } },
+      { data: { ...comment, userId: randomUUID() } }, { data: { ...comment, botActor: 'agent' } },
+      { type: 'Issue', data: { ...issue, delegateId: null } },
+      { type: 'Issue', data: { ...issue, id: randomUUID() } },
+      { type: 'Issue', action: 'update', data: issue, updatedFrom: { title: 'old' } },
+    ]) {
+      expect((await send(changes)).status).toBe(200)
+    }
+    expect(forward).not.toHaveBeenCalled()
+  })
+
+  it('fails closed without configuration and rejects other destinations', async () => {
+    vi.stubEnv('NOVA_T3_WEBHOOK_URL', 'https://example.org/hook')
+    expect((await send()).status).toBe(503)
+    vi.stubEnv('NOVA_T3_WEBHOOK_URL', target)
+    vi.stubEnv('NOVA_LINEAR_WEBHOOK_SECRET', '')
+    expect((await send()).status).toBe(503)
+    expect(forward).not.toHaveBeenCalled()
+  })
+
+  it('returns a retryable failure if T3 does not accept the event', async () => {
+    forward.mockResolvedValueOnce(new Response(null, { status: 429 }))
+    expect((await send()).status).toBe(502)
+    forward.mockRejectedValueOnce(new Error('offline'))
+    expect((await send()).status).toBe(503)
+  })
+})
