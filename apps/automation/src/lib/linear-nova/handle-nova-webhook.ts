@@ -8,7 +8,6 @@ const settings = z.object({
   NOVA_T3_WEBHOOK_URL: z.string().regex(
     /^https:\/\/relay\.t3\.codes\/v1\/hooks\/[0-9a-f]{16}\/wf-factory-linear\.intake\/[a-zA-Z0-9_-]+$/,
   ),
-  NOVA_LINEAR_ISSUE_ID: z.uuid(),
   NOVA_LINEAR_USER_ID: z.uuid(),
   NOVA_LINEAR_APP_USER_ID: z.uuid(),
 })

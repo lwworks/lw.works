@@ -3,28 +3,28 @@ import { z } from 'zod'
 const envelope = z.object({
   type: z.enum(['Issue', 'Comment']),
   action: z.enum(['create', 'update']),
-  actor: z.object({ type: z.literal('user'), id: z.string() }),
+  actor: z.object({ type: z.literal('user'), id: z.uuid(), botActor: z.nullish(z.never()) }),
   data: z.record(z.string(), z.unknown()),
   updatedFrom: z.record(z.string(), z.unknown()).nullish(),
 })
 
-type Pilot = {
+type Identities = {
   NOVA_LINEAR_USER_ID: string
   NOVA_LINEAR_APP_USER_ID: string
-  NOVA_LINEAR_ISSUE_ID: string
 }
 
-export function isNovaEvent(payload: unknown, pilot: Pilot) {
+export function isNovaEvent(payload: unknown, identities: Identities) {
   const event = envelope.safeParse(payload)
   if (!event.success) return false
   const { type, action, actor, data, updatedFrom } = event.data
-  if (actor.id !== pilot.NOVA_LINEAR_USER_ID || data.botActor || !data.id) return false
+  if (actor.id !== identities.NOVA_LINEAR_USER_ID || data.botActor || !z.uuid().safeParse(data.id).success) return false
 
   if (type === 'Comment') {
-    return action === 'create' && data.issueId === pilot.NOVA_LINEAR_ISSUE_ID
-      && data.userId === actor.id && typeof data.parentId === 'string' && data.parentId.length > 0
+    return action === 'create' && z.uuid().safeParse(data.issueId).success
+      && data.userId === actor.id && z.uuid().safeParse(data.parentId).success
   }
-  return data.id === pilot.NOVA_LINEAR_ISSUE_ID && data.delegateId === pilot.NOVA_LINEAR_APP_USER_ID
+  return data.delegateId === identities.NOVA_LINEAR_APP_USER_ID
+    && data.assigneeId === identities.NOVA_LINEAR_USER_ID && z.uuid().safeParse(data.projectId).success
     && (action === 'create' || Object.hasOwn(updatedFrom ?? {}, 'delegateId')
       || Object.hasOwn(updatedFrom ?? {}, 'stateId'))
 }

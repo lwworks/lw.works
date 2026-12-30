@@ -10,7 +10,7 @@ const userId = randomUUID()
 const delegateId = randomUUID()
 const actor = { type: 'user', id: userId }
 const comment = { id: randomUUID(), userId, issueId, parentId: randomUUID(), body: 'Zurück' }
-const issue = { id: issueId, delegateId, stateId: randomUUID() }
+const issue = { id: issueId, delegateId, assigneeId: userId, projectId: randomUUID(), stateId: randomUUID() }
 const forward = vi.fn<typeof fetch>()
 
 function send(changes = {}, extra = '', key: string = secret) {
@@ -29,7 +29,6 @@ describe('Nova relay', () => {
   beforeEach(() => {
     vi.stubEnv('NOVA_LINEAR_WEBHOOK_SECRET', secret)
     vi.stubEnv('NOVA_T3_WEBHOOK_URL', target)
-    vi.stubEnv('NOVA_LINEAR_ISSUE_ID', issueId)
     vi.stubEnv('NOVA_LINEAR_USER_ID', userId)
     vi.stubEnv('NOVA_LINEAR_APP_USER_ID', delegateId)
     vi.stubGlobal('fetch', forward.mockReset().mockResolvedValue(new Response(null, { status: 202 })))
@@ -55,6 +54,14 @@ describe('Nova relay', () => {
       const signature = createHmac('sha256', secret).update(init?.body as Uint8Array).digest('hex')
       expect(init?.headers).toEqual({ 'content-type': 'application/json', 'linear-signature': signature })
     }
+  })
+
+  it('forwards a new issue delegated at creation and direct replies regardless of pilot selection', async () => {
+    vi.stubEnv('NOVA_LINEAR_ISSUE_ID', issueId)
+    const id = randomUUID()
+    await send({ type: 'Issue', action: 'create', data: { ...issue, id } })
+    await send({ data: { ...comment, issueId: id } })
+    expect(forward).toHaveBeenCalledTimes(2)
   })
 
   it('stops reading an oversized stream even without a content length', async () => {
@@ -97,10 +104,12 @@ describe('Nova relay', () => {
     for (const changes of [
       { type: 'AgentSessionEvent' }, { actor: { ...actor, id: delegateId } },
       { actor: { ...actor, type: 'integration' } }, { action: 'update' },
-      { data: { ...comment, parentId: null } }, { data: { ...comment, issueId: randomUUID() } },
+      { data: { ...comment, parentId: null } }, { data: { ...comment, issueId: null } },
       { data: { ...comment, userId: randomUUID() } }, { data: { ...comment, botActor: 'agent' } },
       { type: 'Issue', data: { ...issue, delegateId: null } },
-      { type: 'Issue', data: { ...issue, id: randomUUID() } },
+      { type: 'Issue', data: { ...issue, assigneeId: randomUUID() } },
+      { type: 'Issue', data: { ...issue, projectId: null } },
+      { actor: { ...actor, botActor: {} } },
       { type: 'Issue', action: 'update', data: issue, updatedFrom: { title: 'old' } },
     ]) {
       expect((await send(changes)).status).toBe(200)
