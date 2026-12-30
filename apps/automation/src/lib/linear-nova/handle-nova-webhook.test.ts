@@ -56,6 +56,27 @@ describe('Nova relay', () => {
     }
   })
 
+  it('forwards removal of Nova in either role but ignores unrelated or retained assignments', async () => {
+    const event = { type: 'Issue', action: 'update', actor: { ...actor, id: randomUUID() } }
+    const removed = { ...issue, delegateId: null }
+    for (const updatedFrom of [{ delegateId }, { assigneeId: delegateId }]) {
+      await send({ ...event, data: removed, updatedFrom })
+    }
+    expect(forward).toHaveBeenCalledTimes(2)
+    for (const changes of [
+      { data: issue },
+      { data: { ...removed, assigneeId: delegateId } },
+      { updatedFrom: { delegateId: randomUUID() } },
+      { action: 'create' },
+      { data: { ...removed, projectId: null } },
+      { actor: { ...actor, type: 'integration' } },
+      { actor: { ...actor, id: delegateId } },
+    ]) {
+      await send({ ...event, data: removed, updatedFrom: { delegateId }, ...changes })
+    }
+    expect(forward).toHaveBeenCalledTimes(2)
+  })
+
   it('forwards a new issue delegated at creation and direct replies regardless of pilot selection', async () => {
     vi.stubEnv('NOVA_LINEAR_ISSUE_ID', issueId)
     const id = randomUUID()
