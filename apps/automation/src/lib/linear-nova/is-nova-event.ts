@@ -17,7 +17,16 @@ export function isNovaEvent(payload: unknown, identities: Identities) {
   const event = envelope.safeParse(payload)
   if (!event.success) return false
   const { type, action, actor, data, updatedFrom } = event.data
-  if (actor.id !== identities.NOVA_LINEAR_USER_ID || data.botActor || !z.uuid().safeParse(data.id).success) return false
+  if (!z.uuid().safeParse(data.id).success) return false
+
+  // Removal can come from another human. This path can only withdraw work.
+  // Factory verifies the signature and rereads both fields before cancellation.
+  const nova = identities.NOVA_LINEAR_APP_USER_ID
+  if (type === 'Issue' && action === 'update' && actor.id !== nova && z.uuid().safeParse(data.projectId).success
+    && (updatedFrom?.delegateId === nova || updatedFrom?.assigneeId === nova)
+    && data.delegateId !== nova && data.assigneeId !== nova) return true
+
+  if (actor.id !== identities.NOVA_LINEAR_USER_ID || data.botActor) return false
 
   if (type === 'Comment') {
     return action === 'create' && z.uuid().safeParse(data.issueId).success
